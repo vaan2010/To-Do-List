@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>每日清單</title>
+    
+    <!-- Google Fonts: Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "微軟正黑體", "Microsoft JhengHei", sans-serif;
+            background: #F5F5F0;
+            color: #3A3A3A;
+            line-height: 1.6;
+            padding: 20px 15px 100px;
+            font-weight: 300;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #FFFFFF;
+            padding: 25px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #E0E0DB;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 400;
+            color: #3A3A3A;
+            letter-spacing: 0.5px;
+        }
+
+        .header .date {
+            font-size: 13px;
+            color: #A0947D;
+            margin-top: 8px;
+            font-weight: 300;
+        }
+
+        .todo-list {
+            background: #FFFFFF;
+            border: 1px solid #E0E0DB;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #E0E0DB;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 60px;
+        }
+
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+
+        .todo-item:hover {
+            background: #F9F9F7;
+        }
+
+        .todo-item.completed {
+            background: #F9F9F7;
+        }
+
+        .checkbox-container {
+            position: relative;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #E0E0DB;
+            background: #FFFFFF;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-checkbox:hover {
+            border-color: #8B7355;
+        }
+
+        .custom-checkbox.checked {
+            background: #8B7355;
+            border-color: #8B7355;
+        }
+
+        .custom-checkbox.checked::after {
+            content: '✓';
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .todo-text {
+            flex: 1;
+            padding: 5px 0;
+            outline: none;
+            border: none;
+            background: transparent;
+            color: #3A3A3A;
+            font-size: 15px;
+            font-weight: 300;
+            min-height: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .todo-text:focus {
+            background: #F9F9F7;
+            padding: 5px 8px;
+            margin: -5px -8px;
+            border: 1px dashed #A0947D;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #A0947D;
+        }
+
+        .todo-item:empty:before {
+            content: attr(data-placeholder);
+            color: #A0947D;
+            font-style: italic;
+        }
+
+        .add-button {
+            width: 100%;
+            padding: 15px;
+            background: #FFFFFF;
+            border: 1px dashed #E0E0DB;
+            color: #8B7355;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.2s;
+            font-weight: 300;
+            font-family: "Noto Sans TC", sans-serif;
+        }
+
+        .add-button:hover {
+            background: #F9F9F7;
+            border-color: #8B7355;
+        }
+
+        .delete-btn {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #E0E0DB;
+            background: transparent;
+            color: #A0947D;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .todo-item:hover .delete-btn {
+            display: flex;
+        }
+
+        .delete-btn:hover {
+            border-color: #6B5740;
+            color: #6B5740;
+        }
+
+        /* 星星動畫 */
+        .star-animation {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .star {
+            font-size: 24px;
+            color: #8B7355;
+            position: absolute;
+            animation: starFloat 1s ease-out forwards;
+        }
+
+        @keyframes starFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.5) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-30px) scale(1.2) rotate(180deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-60px) scale(0.8) rotate(360deg);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #A0947D;
+            font-size: 14px;
+            font-weight: 300;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px 10px 100px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .todo-item {
+                padding: 12px 15px;
+            }
+
+            .todo-text {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 contenteditable="true">每日清單</h1>
+            <div class="date" id="currentDate"></div>
+        </div>
+
+        <div class="todo-list" id="todoList">
+            <!-- 清單項目會動態添加在這裡 -->
+        </div>
+
+        <button class="add-button" onclick="addTodoItem()">+ 新增項目</button>
+    </div>
+
+    <script>
+        // 顯示當前日期
+        function updateDate() {
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            const dateStr = today.toLocaleDateString('zh-TW', options);
+            document.getElementById('currentDate').textContent = dateStr;
+        }
+
+        // 創建星星動畫
+        function createStarAnimation(element) {
+            const rect = element.getBoundingClientRect();
+            const container = document.createElement('div');
+            container.className = 'star-animation';
+            container.style.position = 'fixed';
+            container.style.left = rect.left + rect.width / 2 + 'px';
+            container.style.top = rect.top + rect.height / 2 + 'px';
+            document.body.appendChild(container);
+
+            // 創建多個星星
+            const starCount = 5;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.textContent = '⭐';
+                const angle = (360 / starCount) * i;
+                const radius = 30;
+                const x = Math.cos(angle * Math.PI / 180) * radius;
+                const y = Math.sin(angle * Math.PI / 180) * radius;
+                star.style.left = x + 'px';
+                star.style.top = y + 'px';
+                star.style.animationDelay = (i * 0.1) + 's';
+                container.appendChild(star);
+            }
+
+            // 動畫結束後移除
+            setTimeout(() => {
+                container.remove();
+            }, 1000);
+        }
+
+        // 添加待辦事項
+        function addTodoItem(text = '') {
+            const todoList = document.getElementById('todoList');
+            const todoItem = document.createElement('div');
+            todoItem.className = 'todo-item';
+            
+            const checkboxContainer = document.createElement('div');
+            checkboxContainer.className = 'checkbox-container';
+            
+            const checkbox = document.createElement('div');
+            checkbox.className = 'custom-checkbox';
+            checkbox.onclick = function(e) {
+                e.stopPropagation();
+                toggleTodo(this);
+            };
+            
+            checkboxContainer.appendChild(checkbox);
+            
+            const todoText = document.createElement('div');
+            todoText.className = 'todo-text';
+            todoText.contentEditable = true;
+            todoText.textContent = text || '點擊編輯';
+            todoText.setAttribute('data-placeholder', '點擊編輯');
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = '×';
+            deleteBtn.onclick = function() {
+                todoItem.remove();
+                checkEmptyState();
+            };
+            
+            todoItem.appendChild(checkboxContainer);
+            todoItem.appendChild(todoText);
+            todoItem.appendChild(deleteBtn);
+            
+            todoList.appendChild(todoItem);
+            
+            // 聚焦到新項目
+            setTimeout(() => {
+                todoText.focus();
+                const range = document.createRange();
+                range.selectNodeContents(todoText);
+                range.collapse(false);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }, 10);
+
+            // 移除空狀態提示
+            const emptyState = todoList.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+        }
+
+        // 切換完成狀態
+        function toggleTodo(checkbox) {
+            const todoItem = checkbox.closest('.todo-item');
+            const isChecked = checkbox.classList.contains('checked');
+            
+            if (!isChecked) {
+                // 打勾
+                checkbox.classList.add('checked');
+                todoItem.classList.add('completed');
+                
+                // 創建星星動畫
+                createStarAnimation(checkbox);
+            } else {
+                // 取消打勾
+                checkbox.classList.remove('checked');
+                todoItem.classList.remove('completed');
+            }
+        }
+
+        // 檢查是否為空清單
+        function checkEmptyState() {
+            const todoList = document.getElementById('todoList');
+            const items = todoList.querySelectorAll('.todo-item');
+            
+            if (items.length === 0) {
+                const emptyState = document.createElement('div');
+                emptyState.className = 'empty-state';
+                emptyState.textContent = '點擊「新增項目」開始建立您的清單';
+                todoList.appendChild(emptyState);
+            }
+        }
+
+        // 頁面載入時初始化
+        window.addEventListener('load', function() {
+            updateDate();
+            checkEmptyState();
+            
+            // 允許 Enter 鍵換行，Shift+Enter 添加新項目
+            document.addEventListener('keydown', function(e) {
+                if (e.target.classList.contains('todo-text')) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        const text = e.target.textContent.trim();
+                        const todoItem = e.target.closest('.todo-item');
+                        const checkbox = todoItem.querySelector('.custom-checkbox');
+                        const isCompleted = checkbox.classList.contains('checked');
+                        
+                        if (text && !isCompleted) {
+                            // 添加新項目
+                            addTodoItem();
+                        }
+                    }
+                }
+            });
+        });
+
+        // 從 localStorage 載入（可選功能）
+        function saveToLocalStorage() {
+            const items = [];
+            document.querySelectorAll('.todo-item').forEach(item => {
+                const text = item.querySelector('.todo-text').textContent.trim();
+                const isChecked = item.querySelector('.custom-checkbox').classList.contains('checked');
+                if (text) {
+                    items.push({ text, checked: isChecked });
+                }
+            });
+            localStorage.setItem('dailyTodoList', JSON.stringify(items));
+        }
+
+        // 從 localStorage 載入
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('dailyTodoList');
+            if (saved) {
+                try {
+                    const items = JSON.parse(saved);
+                    items.forEach(item => {
+                        addTodoItem(item.text);
+                        if (item.checked) {
+                        const todoItems = document.querySelectorAll('.todo-item');
+                        const lastItem = todoItems[todoItems.length - 1];
+                        const checkbox = lastItem.querySelector('.custom-checkbox');
+                        toggleTodo(checkbox);
+                    }
+                    });
+                } catch (e) {
+                    console.error('載入資料失敗', e);
+                }
+            }
+        }
+
+        // 監聽內容變化並自動保存
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromLocalStorage();
+            
+            // 定期保存
+            setInterval(saveToLocalStorage, 2000);
+            
+            // 監聽編輯事件
+            document.addEventListener('input', function(e) {
+                if (e.target.classList.contains('todo-text')) {
+                    saveToLocalStorage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
